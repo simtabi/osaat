@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The command tests no longer write to the developer's home.** `src/cmd/osaat` tests ran commands that open the daily log under `$HOME/.config/osaat/logs`, so they wrote to the real home and failed wherever it was not writable. A `TestMain` now points `HOME` (and `USERPROFILE`) at a throwaway directory, and `TestCommandsUseTheTestHome` fails if that isolation is lost.
 - Releases published with an empty description. `.goreleaser.yaml` set `changelog.disable: true`,
   which GoReleaser documents as also ignoring the `--release-notes` file. The setting is gone, so
   the release body is the tagged version's CHANGELOG section again.
