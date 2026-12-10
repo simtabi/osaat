@@ -3,10 +3,10 @@ module github.com/simtabi/osaat/src
 go 1.25.0
 
 require (
-	filippo.io/age v1.3.2
-	github.com/charmbracelet/bubbletea v1.3.10
-	github.com/charmbracelet/huh v1.0.0
-	github.com/charmbracelet/lipgloss v1.1.0
+	filippo.io/age v1.4.0
+	github.com/charmbracelet/bubbletea v1.3.11
+	github.com/charmbracelet/huh v1.0.1
+	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/pelletier/go-toml/v2 v2.4.3
