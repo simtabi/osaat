@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The terminal UI moved from the charmbracelet v1 stack to charm.land v2: `charm.land/bubbletea/v2` 2.3.0, `charm.land/lipgloss/v2` 2.1.1 and `charm.land/huh/v2` 2.0.3 (`charm.land/bubbles/v2` 2.2.2 comes in through huh). The live scan view returns a `tea.View` and reads `tea.KeyPressMsg`; the wizard form is unchanged. `go.mod` now says `go 1.26.0`, the floor huh v2 sets, so CI tests Go 1.26 and 1.27 and drops 1.25.
+- `internal/wizard` has tests for the live scan view (phase, counters, completion and failure lines, the `q` quit key), and `TestNoCharmbraceletV1Import` fails on any `github.com/charmbracelet/` import under `src/` or a v1 bubbletea, bubbles, lipgloss or huh requirement in `go.mod`.
 - `release.yml` calls simtabi/.github's shared `go-release.yml` at its `v0.1.0` release (`b3388da`), pinned as `@<commit>  # v0.1.0` so Dependabot can advance the commit and the tag comment together. v0.1.0 replaces the withdrawn `v1.0.0` and `v1.0.1`: it adds optional inputs only (`node-version` among them), fetches every owned org's Go modules from git rather than proxy.golang.org, and changes nothing a caller passes.
 - `make check-build` asserts how many files it inspected in `build/`, not only that nothing is out of place: `make build` passes a floor of 2 (`targets.txt` and the binary) and `make cross` and `make dist` one per target plus `targets.txt` and `checksums.txt`, through `BUILD_LAYOUT_MIN`, so a check that reads an empty or wrong directory fails instead of passing.
 - The Go module moved into `src/` and is now `github.com/simtabi/osaat/src`. `go.mod`, `cmd/`,

@@ -15,7 +15,7 @@ internal/collectors/{macos,linux,unix}  — OS-specific data collection
 internal/licenses  — three license-extraction modes
 internal/reporters — JSON / CSV / Markdown / HTML output
 internal/restore   — Brewfile, mas list, manifest, encrypted archive
-internal/wizard    — huh-based interactive form
+internal/wizard    — huh v2 (charm.land) interactive form
 internal/profiles  — TOML save/load
 internal/schedule  — launchd + systemd unit generators
 internal/secrets   — secrets.json schema + age encryption

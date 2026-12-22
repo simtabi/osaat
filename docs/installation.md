@@ -25,7 +25,7 @@ gh attestation verify osaat_macos_universal --repo simtabi/osaat
 
 ## Build from source
 
-You need Go 1.25 or newer (the version `src/go.mod` names), `git` and `make`.
+You need Go 1.26 or newer (the version `src/go.mod` names), `git` and `make`.
 
 ```sh
 git clone https://github.com/simtabi/osaat ~/src/osaat
