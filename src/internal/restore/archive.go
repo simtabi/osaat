@@ -142,7 +142,7 @@ func ParseRecipients(specs []string) ([]age.Recipient, error) {
 		if s == "" {
 			continue
 		}
-		r, err := age.ParseX25519Recipient(s)
+		r, err := age.ParseX25519Recipient(s) //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
 		if err != nil {
 			return nil, fmt.Errorf("parse age recipient %q: %w", s, err)
 		}

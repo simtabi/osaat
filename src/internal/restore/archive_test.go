@@ -37,7 +37,7 @@ func seedDir(t *testing.T) (dir string, contents map[string][]byte) {
 }
 
 func TestWriteAndDecryptArchiveRoundTrip(t *testing.T) {
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
 	if err != nil {
 		t.Fatalf("GenerateX25519Identity: %v", err)
 	}
@@ -104,7 +104,7 @@ func TestWriteAndDecryptArchiveRoundTrip(t *testing.T) {
 }
 
 func TestWriteArchiveIncludeExtras(t *testing.T) {
-	identity, _ := age.GenerateX25519Identity()
+	identity, _ := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
 	srcDir, _ := seedDir(t)
 
 	var buf bytes.Buffer

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The build uses Go 1.27.5**, which fixes GO-2026-7038 in the standard library.
+  `golang.org/x/crypto` v0.62.0 replaces an older version with known vulnerabilities that this
+  code does not call.
+
 ### Changed
 
 - The terminal UI moved from the charmbracelet v1 stack to charm.land v2: `charm.land/bubbletea/v2` 2.3.0, `charm.land/lipgloss/v2` 2.1.1 and `charm.land/huh/v2` 2.0.3 (`charm.land/bubbles/v2` 2.2.2 comes in through huh). The live scan view returns a `tea.View` and reads `tea.KeyPressMsg`; the wizard form is unchanged. `go.mod` now says `go 1.26.0`, the floor huh v2 sets, so CI tests Go 1.26 and 1.27 and drops 1.25.
