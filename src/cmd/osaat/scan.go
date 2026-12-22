@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
 
@@ -41,7 +41,7 @@ func newScanCmd() *cobra.Command {
 		Long: `Scan the system, produce an audit report and optionally a restoration manifest.
 
 When stdin is a TTY and no scan flags are passed, scan opens an
-interactive wizard built on the charmbracelet/huh form library. Pass
+interactive wizard built on the charm.land/huh form library. Pass
 --non-interactive to forbid the wizard, or --interactive to force it.
 
 Defaults follow the project conventions:

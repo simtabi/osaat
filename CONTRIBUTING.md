@@ -27,7 +27,7 @@ finds no packages and passes. `make build` writes `build/<os>/osaat`, and
 
 You need:
 
-- Go 1.25 or newer
+- Go 1.26 or newer
 - `make`
 - `golangci-lint` for `make lint` (optional for development; required in CI)
 - `goreleaser` for `make snapshot` (optional; it builds into `.cache/goreleaser/` and publishes nothing)

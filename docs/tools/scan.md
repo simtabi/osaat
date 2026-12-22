@@ -10,7 +10,7 @@ osaat scan [flags]
 ```
 
 When stdin is a TTY and no scan-shaping flags are passed, `scan` opens
-an interactive wizard built on the `charmbracelet/huh` form library.
+an interactive wizard built on the `charm.land/huh/v2` form library.
 The wizard collects every setting, runs the scan, prints the equivalent
 non-interactive command at the end, and optionally saves the answers
 as a named profile.

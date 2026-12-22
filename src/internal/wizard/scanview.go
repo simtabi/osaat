@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // PhaseMsg moves the live scan view to a new phase label. Send it
@@ -90,7 +90,7 @@ func (m *ScanModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		return m, nil
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
@@ -104,8 +104,13 @@ func (m *ScanModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// View implements tea.Model.
-func (m *ScanModel) View() string {
+// View implements tea.Model. It wraps the rendered text in a tea.View.
+func (m *ScanModel) View() tea.View {
+	return tea.NewView(m.render())
+}
+
+// render returns the live scan view as plain styled text.
+func (m *ScanModel) render() string {
 	header := lipgloss.NewStyle().Bold(true).Render("osaat — live scan")
 	phaseLine := lipgloss.NewStyle().Foreground(lipgloss.Color("39")).Render("► " + m.phase)
 	elapsed := fmt.Sprintf("elapsed: %s", m.elapsed)

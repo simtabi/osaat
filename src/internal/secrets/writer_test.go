@@ -60,7 +60,7 @@ func TestWriteJSONRoundTrip(t *testing.T) {
 
 func TestWriteEncryptedRoundTrip(t *testing.T) {
 	// Generate an ephemeral identity for the test.
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
 	if err != nil {
 		t.Fatalf("GenerateX25519Identity: %v", err)
 	}

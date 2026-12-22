@@ -359,3 +359,71 @@ func TestDocsOfferNoGoInstall(t *testing.T) {
 		}
 	}
 }
+
+// goImport matches an import path in a Go source file, inside an import block
+// or on a single import line.
+var goImport = regexp.MustCompile(`(?m)^\s*(?:import\s+)?(?:[A-Za-z_.][A-Za-z0-9_]*\s+)?"([^"\s]+)"\s*$`)
+
+// charmV1Module matches a require line for a charmbracelet module that moved to
+// charm.land/<name>/v2. The shared charmbracelet/x/* and colorprofile modules
+// stay under github.com and are still required by the v2 stack.
+var charmV1Module = regexp.MustCompile(`(?m)^\s*(?:require\s+)?github\.com/charmbracelet/(?:bubbletea|bubbles|lipgloss|huh)\s+v`)
+
+// The terminal stack is charm.land/*/v2. No Go file under src/ imports a
+// github.com/charmbracelet/ package, and go.mod requires none of the four v1
+// modules that charm.land replaced.
+func TestNoCharmbraceletV1Import(t *testing.T) {
+	root := repoRoot(t)
+	src := filepath.Join(root, "src")
+	files, hits := 0, 0
+	err := filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() || !strings.HasSuffix(path, ".go") {
+			return nil
+		}
+		files++
+		for _, m := range goImport.FindAllStringSubmatch(readFile(t, path), -1) {
+			if strings.HasPrefix(m[1], "github.com/charmbracelet/") {
+				rel, _ := filepath.Rel(root, path)
+				t.Errorf("%s imports %s; use the charm.land/.../v2 module", rel, m[1])
+			}
+			if strings.HasPrefix(m[1], "charm.land/") {
+				hits++
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// src/ held 86 Go files on 2026-12-22, and three of them import charm.land.
+	if files < 60 {
+		t.Fatalf("inspected %d Go files, want at least 60: the walk is not looking at src/", files)
+	}
+	if hits < 3 {
+		t.Fatalf("found %d charm.land imports, want at least 3: the import matcher is not matching", hits)
+	}
+	if m := charmV1Module.FindString(readFile(t, src, "go.mod")); m != "" {
+		t.Errorf("src/go.mod requires %q; the charmbracelet v1 module moved to charm.land", strings.TrimSpace(m))
+	}
+}
+
+// The matchers above must be able to fail: each one is driven against a sample
+// it has to flag and a sample it has to leave alone.
+func TestCharmGuardMatchersCanFail(t *testing.T) {
+	bad := "import (\n\ttea \"github.com/charmbracelet/bubbletea\"\n)\n"
+	if m := goImport.FindStringSubmatch(bad); m == nil || m[1] != "github.com/charmbracelet/bubbletea" {
+		t.Errorf("goImport missed an aliased v1 import in a block: %v", m)
+	}
+	if m := goImport.FindStringSubmatch("import \"github.com/charmbracelet/huh\"\n"); m == nil {
+		t.Error("goImport missed a single-line import")
+	}
+	if !charmV1Module.MatchString("\tgithub.com/charmbracelet/lipgloss v1.1.1\n") {
+		t.Error("charmV1Module missed a v1 require line")
+	}
+	if charmV1Module.MatchString("\tgithub.com/charmbracelet/x/ansi v0.12.0 // indirect\n") {
+		t.Error("charmV1Module flagged a shared charmbracelet/x module")
+	}
+}
