@@ -10,7 +10,7 @@ body:
         you reasonably can — the more reproducible the issue, the faster
         we can fix it.
 
-        Security issues should go to <opensource@simtabi.com>, not here.
+        Security issues should go to <security@simtabi.com>, not here.
 
   - type: input
     id: version
