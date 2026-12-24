@@ -8,7 +8,7 @@ short version of how to land a change.
 ## Ground rules
 
 - Be kind. The [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere.
-- Security issues go to <opensource@simtabi.com>, not the public issue
+- Security issues go to <security@simtabi.com>, not the public issue
   tracker. See [SECURITY.md](SECURITY.md).
 
 ## Getting set up
