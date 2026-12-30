@@ -37,9 +37,9 @@ func seedDir(t *testing.T) (dir string, contents map[string][]byte) {
 }
 
 func TestWriteAndDecryptArchiveRoundTrip(t *testing.T) {
-	identity, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
+	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
-		t.Fatalf("GenerateX25519Identity: %v", err)
+		t.Fatalf("GenerateHybridIdentity: %v", err)
 	}
 
 	srcDir, original := seedDir(t)
@@ -104,7 +104,7 @@ func TestWriteAndDecryptArchiveRoundTrip(t *testing.T) {
 }
 
 func TestWriteArchiveIncludeExtras(t *testing.T) {
-	identity, _ := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
+	identity, _ := age.GenerateHybridIdentity()
 	srcDir, _ := seedDir(t)
 
 	var buf bytes.Buffer
@@ -154,6 +154,48 @@ func TestParseRecipientsRejectsBadKey(t *testing.T) {
 	_, err := ParseRecipients([]string{"not-a-key"})
 	if err == nil {
 		t.Fatal("expected error for bad recipient")
+	}
+}
+
+// TestArchiveRoundTripsBothRecipientKinds drives the strings a user passes
+// to --age-recipient through ParseRecipients, for the post-quantum key and
+// for the X25519 age1... key every earlier age-keygen produced.
+func TestArchiveRoundTripsBothRecipientKinds(t *testing.T) {
+	hybrid, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatalf("GenerateHybridIdentity: %v", err)
+	}
+	x25519, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: the test builds the legacy key osaat must keep accepting
+	if err != nil {
+		t.Fatalf("GenerateX25519Identity: %v", err)
+	}
+	cases := []struct {
+		name      string
+		recipient string
+		identity  age.Identity
+	}{
+		{"hybrid", hybrid.Recipient().String(), hybrid},
+		{"x25519", x25519.Recipient().String(), x25519},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			recipients, err := ParseRecipients([]string{" " + tc.recipient + " "})
+			if err != nil {
+				t.Fatalf("ParseRecipients: %v", err)
+			}
+			srcDir, _ := seedDir(t)
+			var buf bytes.Buffer
+			if err := WriteArchive(&buf, ArchiveOptions{SourceDir: srcDir, Recipients: recipients}); err != nil {
+				t.Fatalf("WriteArchive: %v", err)
+			}
+			written, err := DecryptArchive(&buf, t.TempDir(), []age.Identity{tc.identity})
+			if err != nil {
+				t.Fatalf("DecryptArchive: %v", err)
+			}
+			if len(written) == 0 {
+				t.Fatal("nothing was decrypted")
+			}
+		})
 	}
 }
 

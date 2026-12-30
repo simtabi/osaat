@@ -59,17 +59,52 @@ func TestWriteJSONRoundTrip(t *testing.T) {
 }
 
 func TestWriteEncryptedRoundTrip(t *testing.T) {
-	// Generate an ephemeral identity for the test.
-	identity, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
+	// A post-quantum identity: the kind `age-keygen` makes today.
+	identity, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatalf("GenerateHybridIdentity: %v", err)
+	}
+	recipient := identity.Recipient().String()
+	if !strings.HasPrefix(recipient, "age1pq1") {
+		t.Fatalf("hybrid recipient should start age1pq1, got %.8q", recipient)
+	}
+	assertEncryptedRoundTrip(t, recipient, identity)
+}
+
+// TestWriteEncryptedX25519RoundTrip proves the age1... recipients users
+// already hold still encrypt, and that their identities still decrypt.
+// Removing X25519 support would fail this test.
+func TestWriteEncryptedX25519RoundTrip(t *testing.T) {
+	identity, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: the test builds the legacy key osaat must keep accepting
 	if err != nil {
 		t.Fatalf("GenerateX25519Identity: %v", err)
 	}
 	recipient := identity.Recipient().String()
+	if !strings.HasPrefix(recipient, "age1") || strings.HasPrefix(recipient, "age1pq1") {
+		t.Fatalf("X25519 recipient should start age1 but not age1pq1, got %.8q", recipient)
+	}
+	assertEncryptedRoundTrip(t, recipient, identity)
+}
+
+func TestParseRecipientRejectsGarbage(t *testing.T) {
+	for _, in := range []string{"age1", "age1pq1", "age1pq1notbech32", "AGE-SECRET-KEY-1", "not-a-key"} {
+		if _, err := ParseRecipient(in); err == nil {
+			t.Errorf("ParseRecipient(%q) should fail", in)
+		}
+	}
+}
+
+func assertEncryptedRoundTrip(t *testing.T, recipient string, identity age.Identity) {
+	t.Helper()
 
 	f := sampleFile()
 	var buf bytes.Buffer
 	if err := WriteEncrypted(f, []string{recipient}, &buf); err != nil {
 		t.Fatalf("WriteEncrypted: %v", err)
+	}
+	// Sanity: the encrypted output should NOT contain the plaintext key.
+	if strings.Contains(buf.String(), "ABCD-EFGH-IJKL-MNOP-QRST") {
+		t.Errorf("plaintext license key leaked into encrypted file")
 	}
 
 	// Decrypt with the identity, verify we get the same File back.
@@ -77,18 +112,12 @@ func TestWriteEncryptedRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("age.Decrypt: %v", err)
 	}
-
 	var back File
 	if err := json.NewDecoder(dec).Decode(&back); err != nil {
 		t.Fatalf("decode plaintext: %v", err)
 	}
 	if back.Categories[0].Entries[0].LicenseKey != "ABCD-EFGH-IJKL-MNOP-QRST" {
 		t.Errorf("license key lost through encrypt round trip: %q", back.Categories[0].Entries[0].LicenseKey)
-	}
-
-	// Sanity: the encrypted output should NOT contain the plaintext key.
-	if strings.Contains(buf.String(), "ABCD-EFGH-IJKL-MNOP-QRST") {
-		t.Errorf("plaintext license key leaked into encrypted file")
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
 	"filippo.io/age"
 )
@@ -20,7 +21,11 @@ func WriteJSON(f *File, w io.Writer) error {
 
 // WriteEncrypted encrypts the JSON-encoded File to the given age
 // recipient(s) and writes the ciphertext to w. Recipients are
-// supplied as age public keys (the `age1...` form).
+// supplied as age public keys: the post-quantum `age1pq1...` form or
+// the X25519 `age1...` form (see ParseRecipient).
+//
+// age refuses to mix the two kinds in one call, so every recipient of
+// one file must be the same kind.
 //
 // Use a recipients-file form by passing one recipient per line —
 // each recipient is parsed independently.
@@ -45,16 +50,16 @@ func WriteEncrypted(f *File, recipients []string, w io.Writer) error {
 	return enc.Close()
 }
 
-// ParseRecipients accepts a list of recipient strings (typically
-// `age1...` X25519 public keys, optionally with whitespace) and
-// returns the corresponding age.Recipient values.
+// ParseRecipients accepts a list of recipient strings (`age1pq1...`
+// post-quantum keys or `age1...` X25519 keys, optionally with
+// whitespace) and returns the corresponding age.Recipient values.
 func ParseRecipients(recipients []string) ([]age.Recipient, error) {
 	out := make([]age.Recipient, 0, len(recipients))
 	for _, r := range recipients {
 		if r == "" {
 			continue
 		}
-		rec, err := age.ParseX25519Recipient(r) //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
+		rec, err := ParseRecipient(r)
 		if err != nil {
 			return nil, fmt.Errorf("parse age recipient %q: %w", r, err)
 		}
@@ -64,4 +69,27 @@ func ParseRecipients(recipients []string) ([]age.Recipient, error) {
 		return nil, fmt.Errorf("no usable age recipients")
 	}
 	return out, nil
+}
+
+// ParseRecipient parses one age public key. An `age1pq1...` key is a
+// post-quantum hybrid recipient; any other `age1...` key is an X25519
+// recipient.
+//
+// X25519 stays accepted on purpose: it is the key every `age-keygen`
+// before v1.4 produced, and rejecting it would break every existing
+// `--age-recipient` value and every archive made with one. Its parser is
+// deprecated in filippo.io/age, so it is called here and nowhere else.
+func ParseRecipient(s string) (age.Recipient, error) {
+	if strings.HasPrefix(s, "age1pq1") {
+		r, err := age.ParseHybridRecipient(s)
+		if err != nil {
+			return nil, err
+		}
+		return r, nil
+	}
+	r, err := age.ParseX25519Recipient(s) //nolint:staticcheck // SA1019: compatibility with existing age1... recipients; see the doc comment
+	if err != nil {
+		return nil, err
+	}
+	return r, nil
 }

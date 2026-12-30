@@ -89,7 +89,7 @@ func Run(defaults Options) (Options, error) {
 				Value(&opts.LicenseMode),
 			huh.NewInput().
 				Title("Encrypt secrets.json with this age recipient (optional)").
-				Description("Format: age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — produces secrets.json.age instead of secrets.json. Leave blank to skip.").
+				Description("Format: age1pq1... or age1... — produces secrets.json.age instead of secrets.json. Leave blank to skip.").
 				Value(&opts.AgeRecipient),
 		).Title("License & encryption"),
 
