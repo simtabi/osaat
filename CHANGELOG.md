@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--age-recipient` (on `osaat scan` and `osaat backup`) and the wizard now accept post-quantum `age1pq1...` recipients as well as the X25519 `age1...` ones. `secrets.ParseRecipient` picks the parser by prefix, and `restore.ParseRecipients` and `secrets.ParseRecipients` both go through it. `osaat backup --decrypt` already read either identity kind. age will not mix the two kinds in one file, so use one kind per archive.
+
+### Changed
+
+- `age.ParseX25519Recipient`, deprecated in `filippo.io/age` v1.4.0, is called in exactly one place, `secrets.ParseRecipient`, with one `//nolint:staticcheck` that gives the reason: existing `age1...` recipients keep working. The three blanket suppressions that sat in `restore/archive.go` and `secrets/writer.go` are gone, and the tests use hybrid identities except `TestWriteEncryptedX25519RoundTrip`, which keeps proving an X25519 recipient encrypts and decrypts.
+
 ### Security
 
 - **The build uses Go 1.27.5**, which fixes GO-2026-7038 in the standard library.

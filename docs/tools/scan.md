@@ -26,7 +26,7 @@ Pass `--non-interactive` to forbid the wizard (CI-safe), or
 | `--format <list>` | `pdf,markdown,txt,json` | Comma-separated: `pdf`, `markdown` (or `md`), `txt`, `json`, `csv`, `html`. |
 | `--out <dir>` | `<Documents>/osaat/<YYYY-MM-DD>` | Output directory. Created if missing. |
 | `--license-mode <mode>` | `none` | `none`, `checklist`, `best-effort`, or `aggressive`. |
-| `--age-recipient <key>` | _none_ | Write `secrets.json.age` instead of `secrets.json`. |
+| `--age-recipient <key>` | _none_ | Write `secrets.json.age` instead of `secrets.json`. Takes an `age1pq1...` or an `age1...` key. |
 | `--insights <list>` | _none_ | Comma-separated: `forgotten`, `apple-silicon` (Phase 3). |
 | `--insights-forgotten-months <N>` | `6` | Months of inactivity that flag an app as forgotten. |
 | `--with-restore` | `false` | Also emit Brewfile, mas list, RESTORE.md. |

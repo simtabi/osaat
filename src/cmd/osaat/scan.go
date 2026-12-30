@@ -56,7 +56,7 @@ Defaults follow the project conventions:
 	cmd.Flags().String("os", "auto", "collector set: macos|linux|unix|auto")
 	cmd.Flags().StringSlice("format", []string{"pdf", "markdown", "txt", "json"}, "output formats: pdf,markdown,txt,json,csv,html")
 	cmd.Flags().String("license-mode", "none", "license extraction: none|best-effort|checklist|aggressive")
-	cmd.Flags().String("age-recipient", "", "age recipient public key — encrypts secrets.json")
+	cmd.Flags().String("age-recipient", "", "age recipient public key, age1pq1... or age1... — encrypts secrets.json")
 	cmd.Flags().StringSlice("insights", nil, "extra columns: forgotten,apple-silicon")
 	cmd.Flags().Int("insights-forgotten-months", 6, "months of inactivity that flag an app as forgotten")
 	cmd.Flags().Bool("with-restore", false, "also emit Brewfile, mas list, RESTORE.md")

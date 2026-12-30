@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"filippo.io/age"
+
+	"github.com/simtabi/osaat/src/internal/secrets"
 )
 
 // DefaultArchiveFiles is the set of artifact names that `osaat backup`
@@ -131,7 +133,8 @@ func DecryptArchive(r io.Reader, outDir string, identities []age.Identity) ([]st
 	return written, nil
 }
 
-// ParseRecipients parses one or more age recipient strings ("age1...").
+// ParseRecipients parses one or more age recipient strings ("age1pq1..."
+// post-quantum or "age1..." X25519; see secrets.ParseRecipient).
 // Empty entries are skipped; an entry that doesn't parse causes the
 // whole call to fail so the user finds typos before the encrypted file
 // is written.
@@ -142,7 +145,7 @@ func ParseRecipients(specs []string) ([]age.Recipient, error) {
 		if s == "" {
 			continue
 		}
-		r, err := age.ParseX25519Recipient(s) //nolint:staticcheck // SA1019: osaat accepts the age1... keys its users already hold
+		r, err := secrets.ParseRecipient(s)
 		if err != nil {
 			return nil, fmt.Errorf("parse age recipient %q: %w", s, err)
 		}

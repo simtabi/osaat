@@ -38,7 +38,7 @@ silently skipped.
 | Flag | Default | Effect |
 |---|---|---|
 | `--from <dir>` | _required (create)_ | Source directory — typically the output of `osaat scan`. |
-| `--age-recipient <key>` | _required (create)_ | age recipient public key (`age1...`). |
+| `--age-recipient <key>` | _required (create)_ | age recipient public key: `age1pq1...` (post-quantum, what current `age-keygen` makes) or `age1...` (X25519, from `age-keygen` before v1.4). Both work; use one kind per archive. |
 | `--decrypt` | `false` | Switch to decrypt mode. |
 | `--in <file>` | _required (decrypt)_ | Encrypted archive path. |
 | `--age-key <path>` | `~/.age/key.txt` (if present) | age private key file (the form `age-keygen` produces). |

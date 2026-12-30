@@ -33,7 +33,7 @@ copy every regular file in --from.`,
 	}
 
 	cmd.Flags().String("from", "", "source directory (create mode)")
-	cmd.Flags().String("age-recipient", "", "age recipient public key (create mode)")
+	cmd.Flags().String("age-recipient", "", "age recipient public key, age1pq1... or age1... (create mode)")
 	cmd.Flags().Bool("decrypt", false, "switch to decrypt mode")
 	cmd.Flags().String("in", "", "encrypted archive path (decrypt mode)")
 	cmd.Flags().String("age-key", "", "age private key (decrypt mode; default: ~/.age/key.txt if present)")
